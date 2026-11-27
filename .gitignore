@@ -509,3 +509,11 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 >>>>>>> 99d16969b95644ca3fef4d099c96157a46af5e0f
+
+.vs/
+bin/
+obj/
+*.dbmdl
+*.jfm
+*.user
+Import Schema Logs/
