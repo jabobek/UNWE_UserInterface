@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="../bill-of-materials-backend-restapi/bill-of-materials-backend-restapi.csproj" />
+  <Project Path="bill-of-matarials-database.sqlproj" Id="c3380ff4-b149-4589-8047-a654957675e8">
+    <Build />
+    <Deploy />
+  </Project>
+</Solution>
