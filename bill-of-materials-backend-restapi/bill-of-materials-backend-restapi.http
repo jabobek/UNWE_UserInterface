@@ -1,0 +1,6 @@
+@bill_of_materials_backend_restapi_HostAddress = http://localhost:5071
+
+GET {{bill_of_materials_backend_restapi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
