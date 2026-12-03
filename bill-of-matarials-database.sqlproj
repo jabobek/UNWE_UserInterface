@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -66,10 +66,15 @@
     <Build Include="dbo\Tables\BOM.sql" />
     <Build Include="dbo\Tables\EXPENCES.sql" />
     <Build Include="dbo\Tables\MATERIALS.sql" />
+    <Build Include="dbo\Tables\MODELS_3D.sql" />
     <Build Include="dbo\Tables\OTHER_EXPENCES.sql" />
     <Build Include="dbo\Tables\PRICE_LIST.sql" />
     <Build Include="dbo\Tables\PRODUCT.sql" />
+    <Build Include="dbo\Tables\REFRESH_TOKENS.sql" />
+    <Build Include="dbo\Tables\USER_MODEL_LIST.sql" />
+    <Build Include="dbo\Tables\USERS.sql" />
     <Build Include="dbo\Stored Procedures\usp_GetProductCost.sql" />
+    <Build Include="dbo\Stored Procedures\usp_AddExpense.sql" />
     <Build Include="dbo\Stored Procedures\usp_AddProduct.sql" />
     <Build Include="dbo\Stored Procedures\usp_AddMaterialWithPrice.sql" />
     <Build Include="dbo\Stored Procedures\usp_UpsertBOMItem.sql" />

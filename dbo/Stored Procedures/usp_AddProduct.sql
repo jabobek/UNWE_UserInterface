@@ -1,4 +1,4 @@
-﻿
+
 /* =====================================================================
    2. Add a New Product (auto-generates next PRODUCT_ID)
    ===================================================================== */
@@ -16,8 +16,8 @@ BEGIN
         RETURN;
     END
 
-    SELECT @NewProductID = ISNULL(MAX(PRODUCT_ID), 0) + 1 FROM dbo.PRODUCT;
+    INSERT INTO dbo.PRODUCT (PRODUCT_NAME, PRODUCT_DESCRIPTION)
+    VALUES (@ProductName, @ProductDescription);
 
-    INSERT INTO dbo.PRODUCT (PRODUCT_ID, PRODUCT_NAME, PRODUCT_DESCRIPTION)
-    VALUES (@NewProductID, @ProductName, @ProductDescription);
+    SET @NewProductID = SCOPE_IDENTITY();
 END;

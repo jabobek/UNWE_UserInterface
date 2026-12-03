@@ -1,0 +1,174 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: bom-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD}"
+    ports:
+      - "${DB_PORT:-1433}:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - bom-network
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    restart: unless-stopped
+
+  db-init:
+    build:
+      context: ./db-init
+    container_name: bom-db-init
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      DB_HOST: sqlserver
+      DB_PORT: "1433"
+      DB_NAME: "${DB_NAME}"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD}"
+      ADMIN_EMAIL: "${ADMIN_EMAIL}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD}"
+      ADMIN_FIRST_NAME: "${ADMIN_FIRST_NAME}"
+      ADMIN_LAST_NAME: "${ADMIN_LAST_NAME}"
+      USER_EMAIL: "${USER_EMAIL:-}"
+      USER_PASSWORD: "${USER_PASSWORD:-}"
+      USER_FIRST_NAME: "${USER_FIRST_NAME:-Standard}"
+      USER_LAST_NAME: "${USER_LAST_NAME:-User}"
+    volumes:
+      - ./dbo:/dbo:ro
+      - models_data:/data/models
+    networks:
+      - bom-network
+    restart: "no"
+
+  auth-service:
+    build:
+      context: ./services/auth-service
+    container_name: bom-auth-service
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Development}"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=${DB_NAME};User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;"
+      Jwt__Secret: "${JWT_SECRET}"
+      Jwt__Issuer: "${JWT_ISSUER}"
+      Jwt__Audience: "${JWT_AUDIENCE}"
+      Jwt__AccessTokenMinutes: "${JWT_ACCESS_TOKEN_MINUTES:-15}"
+      Jwt__RefreshTokenDays: "${JWT_REFRESH_TOKEN_DAYS:-7}"
+      Jwt__CookieSecure: "${JWT_COOKIE_SECURE:-false}"
+      ModelStorage__QuotaBytes: "${MODEL_STORAGE_QUOTA_BYTES:-1073741824}"
+    networks:
+      - bom-network
+    restart: unless-stopped
+
+  catalog-service:
+    build:
+      context: ./services/catalog-service
+    container_name: bom-catalog-service
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Development}"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=${DB_NAME};User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;"
+      Jwt__Secret: "${JWT_SECRET}"
+      Jwt__Issuer: "${JWT_ISSUER}"
+      Jwt__Audience: "${JWT_AUDIENCE}"
+    networks:
+      - bom-network
+    restart: unless-stopped
+
+  bom-calculator-service:
+    build:
+      context: ./services/bom-calculator-service
+    container_name: bom-calculator-service
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Development}"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=${DB_NAME};User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;"
+      Jwt__Secret: "${JWT_SECRET}"
+      Jwt__Issuer: "${JWT_ISSUER}"
+      Jwt__Audience: "${JWT_AUDIENCE}"
+    networks:
+      - bom-network
+    restart: unless-stopped
+
+  model-storage-service:
+    build:
+      context: ./services/model-storage-service
+    container_name: bom-model-storage-service
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Development}"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=${DB_NAME};User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;"
+      Jwt__Secret: "${JWT_SECRET}"
+      Jwt__Issuer: "${JWT_ISSUER}"
+      Jwt__Audience: "${JWT_AUDIENCE}"
+      ModelStorage__BasePath: "${MODEL_STORAGE_PATH:-/data/models}"
+      ModelStorage__QuotaBytes: "${MODEL_STORAGE_QUOTA_BYTES:-1073741824}"
+      ModelStorage__MaxFileSizeBytes: "${MODEL_MAX_FILE_SIZE_BYTES:-104857600}"
+    volumes:
+      - models_data:/data/models
+    networks:
+      - bom-network
+    restart: unless-stopped
+
+  api-gateway:
+    build:
+      context: ./services/api-gateway
+    container_name: bom-api-gateway
+    depends_on:
+      - auth-service
+      - catalog-service
+      - bom-calculator-service
+      - model-storage-service
+    environment:
+      ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Development}"
+      Jwt__Secret: "${JWT_SECRET}"
+      Jwt__Issuer: "${JWT_ISSUER}"
+      Jwt__Audience: "${JWT_AUDIENCE}"
+      ModelStorage__MaxFileSizeBytes: "${MODEL_MAX_FILE_SIZE_BYTES:-104857600}"
+      Cors__AllowedOrigins: "${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}"
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    networks:
+      - bom-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./bom-frontend
+    container_name: bom-frontend
+    depends_on:
+      - api-gateway
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    networks:
+      - bom-network
+    restart: unless-stopped
+
+volumes:
+  sqlserver_data:
+  models_data:
+
+networks:
+  bom-network:
+    driver: bridge

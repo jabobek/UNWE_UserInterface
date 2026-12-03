@@ -1,4 +1,4 @@
-﻿
+
 /* =====================================================================
    3. Add a New Material + Initial Price (auto-generates MATERIAL_ID)
    ===================================================================== */
@@ -6,6 +6,7 @@ CREATE   PROCEDURE dbo.usp_AddMaterialWithPrice
     @MaterialName        VARCHAR(50),
     @MaterialDescription VARCHAR(400) = NULL,
     @MaterialMeasure     VARCHAR(20) = NULL,
+    @MaterialDensity     NUMERIC(10, 4) = NULL,
     @InitialPrice        NUMERIC(10, 2),
     @PriceDate           DATE = NULL,
     @NewMaterialID       NUMERIC OUTPUT
@@ -23,10 +24,10 @@ BEGIN
         IF @PriceDate IS NULL
             SET @PriceDate = CAST(GETDATE() AS DATE);
 
-        SELECT @NewMaterialID = ISNULL(MAX(MATERIAL_ID), 100) + 1 FROM dbo.MATERIALS;
+        INSERT INTO dbo.MATERIALS (MATERIAL_NAME, MATERIAL_DESCRIPTION, MATERIAL_MEASURE, MATERIAL_DENSITY)
+        VALUES (@MaterialName, @MaterialDescription, @MaterialMeasure, @MaterialDensity);
 
-        INSERT INTO dbo.MATERIALS (MATERIAL_ID, MATERIAL_NAME, MATERIAL_DESCRIPTION, MATERIAL_MEASURE)
-        VALUES (@NewMaterialID, @MaterialName, @MaterialDescription, @MaterialMeasure);
+        SET @NewMaterialID = SCOPE_IDENTITY();
 
         INSERT INTO dbo.PRICE_LIST (MATERIAL_ID, PRICE_DATE, PRICE_PRICE)
         VALUES (@NewMaterialID, @PriceDate, @InitialPrice);

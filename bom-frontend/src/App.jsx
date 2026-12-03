@@ -1,67 +1,102 @@
+import React from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import { Box, Container, Typography } from "@mui/material";
+import { ThemeModeProvider } from "./context/ThemeContext";
 import { AuthProvider } from "./context/AuthContext";
 import PrivateRoute from "./context/PrivateRoute";
 import AppHeader from "./components/AppHeader";
-import AppFooter from "./components/AppFooter";
-import Login from "./components/Login";
-import ProductsPage from "./pages/ProductsPage";
+import LoginPage from "./pages/LoginPage";
+import DashboardPage from "./pages/DashboardPage";
+import ModelLibraryPage from "./pages/ModelLibraryPage";
+import MyModelsPage from "./pages/MyModelsPage";
+import UploadModelPage from "./pages/UploadModelPage";
+import ModelDetailPage from "./pages/ModelDetailPage";
 import MaterialsPage from "./pages/MaterialsPage";
-import ExpensesPage from "./pages/ExpensesPage";
-import CalculatorPage from "./pages/CalculatorPage";
-import "./App.css";
+import UsersPage from "./pages/UsersPage";
 
 function App() {
   return (
-    <AuthProvider>
-      <Router>
-        <div className="app-wrapper">
-          <AppHeader />
+    <ThemeModeProvider>
+      <AuthProvider>
+        <Router>
+          <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
+            <AppHeader />
 
-          <main className="app-container">
-            <Routes>
-              <Route path="/login" element={<Login />} />
+            <Container maxWidth="xl" component="main" sx={{ flexGrow: 1, py: { xs: 2.5, md: 3.5 } }}>
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
 
-              <Route
-                path="/"
-                element={
-                  <PrivateRoute>
-                    <ProductsPage />
-                  </PrivateRoute>
-                }
-              />
-              <Route
-                path="/materials"
-                element={
-                  <PrivateRoute>
-                    <MaterialsPage />
-                  </PrivateRoute>
-                }
-              />
-              <Route
-                path="/expenses"
-                element={
-                  <PrivateRoute>
-                    <ExpensesPage />
-                  </PrivateRoute>
-                }
-              />
-              <Route
-                path="/calculator"
-                element={
-                  <PrivateRoute>
-                    <CalculatorPage />
-                  </PrivateRoute>
-                }
-              />
+                <Route
+                  path="/"
+                  element={
+                    <PrivateRoute>
+                      <DashboardPage />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/models/library"
+                  element={
+                    <PrivateRoute>
+                      <ModelLibraryPage />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/my-models"
+                  element={
+                    <PrivateRoute>
+                      <MyModelsPage />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/models/upload"
+                  element={
+                    <PrivateRoute>
+                      <UploadModelPage />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/models/:id"
+                  element={
+                    <PrivateRoute>
+                      <ModelDetailPage />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/materials"
+                  element={
+                    <PrivateRoute>
+                      <MaterialsPage />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/users"
+                  element={
+                    <PrivateRoute requireAdmin>
+                      <UsersPage />
+                    </PrivateRoute>
+                  }
+                />
 
-              <Route path="*" element={<h2>404 - Page Not Found</h2>} />
-            </Routes>
-          </main>
-
-          <AppFooter />
-        </div>
-      </Router>
-    </AuthProvider>
+                <Route
+                  path="*"
+                  element={
+                    <Box sx={{ textAlign: "center", py: 8 }}>
+                      <Typography variant="h4">404 - Page Not Found</Typography>
+                    </Box>
+                  }
+                />
+              </Routes>
+            </Container>
+          </Box>
+        </Router>
+      </AuthProvider>
+    </ThemeModeProvider>
   );
 }
 

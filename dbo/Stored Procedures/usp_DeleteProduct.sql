@@ -1,4 +1,4 @@
-﻿
+
 /* =====================================================================
    6. Delete a Product Safely (cleans up child rows first)
    ===================================================================== */
@@ -9,6 +9,10 @@ BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
         BEGIN TRANSACTION;
+
+        UPDATE dbo.MODELS_3D
+        SET LINKED_PRODUCT_ID = NULL
+        WHERE LINKED_PRODUCT_ID = @ProductID;
 
         DELETE FROM dbo.BOM WHERE PRODUCT_ID = @ProductID;
         DELETE FROM dbo.OTHER_EXPENCES WHERE PRODUCT_ID = @ProductID;
